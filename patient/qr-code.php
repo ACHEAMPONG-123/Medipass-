@@ -17,20 +17,20 @@ $patientId = $patientRow['id'];
 
 // Check if a valid token exists
 $token = Database::fetchOne(
-    'SELECT token_hash, expires_at FROM qr_tokens 
-     WHERE patient_id = ? AND status = "active" AND expires_at > NOW()
+    'SELECT token, expires_at FROM qr_tokens 
+     WHERE patient_id = ? AND is_active = 1 AND expires_at > NOW()
      ORDER BY created_at DESC LIMIT 1',
     [$patientId]
 );
 
-$qrValue = $token ? $token['token_hash'] : null;
+$qrValue = $token ? $token['token'] : null;
 
 // Handle token generation via POST
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     verify_csrf();
     
     // Invalidate old tokens
-    Database::execute('UPDATE qr_tokens SET status = "expired" WHERE patient_id = ?', [$patientId]);
+    Database::execute('UPDATE qr_tokens SET is_active = 0 WHERE patient_id = ?', [$patientId]);
     
     $expiryHours = sanitize_int($_POST['expiry'] ?? 24);
     if (!in_array($expiryHours, [1, 24, 72, 168])) $expiryHours = 24;
@@ -40,9 +40,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $hash = hash('sha256', $newTokenRaw);
     
     Database::execute(
-        'INSERT INTO qr_tokens (patient_id, token_hash, expires_at) 
-         VALUES (?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR))',
-        [$patientId, $hash, $expiryHours]
+        'INSERT INTO qr_tokens (patient_id, token, token_hash, expires_at, is_active) 
+         VALUES (?, ?, ?, DATE_ADD(NOW(), INTERVAL ? HOUR), 1)',
+        [$patientId, $newTokenRaw, $hash, $expiryHours]
     );
     
     audit_log('QR_GENERATED', $user['id'], $patientId, 'qr_token', Database::lastInsertId());
@@ -72,7 +72,7 @@ require_once __DIR__ . '/../views/layouts/header.php';
                 <div class="qr-container">
                     <div class="qr-code-wrapper" id="qrcode"></div>
                     <div class="qr-info">
-                        <strong>Token Hash:</strong> <br>
+                        <strong>QR Token:</strong> <br>
                         <span style="font-family: monospace; font-size: 1.1em; color: var(--text-primary);"><?= substr($qrValue, 0, 16) ?>...</span><br><br>
                         Expires at: <strong class="text-danger"><?= format_date($token['expires_at'], 'd M Y, H:i') ?></strong>
                     </div>

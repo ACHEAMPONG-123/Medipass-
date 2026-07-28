@@ -12,7 +12,7 @@ $patient_id = $patient['id'] ?? null;
 
 $lab_results = [];
 if ($patient_id) {
-    $lab_results = Database::fetchAll("SELECT * FROM laboratory_results WHERE patient_id = ? ORDER BY date_tested DESC", [$patient_id]);
+    $lab_results = Database::fetchAll("SELECT * FROM laboratory_results WHERE patient_id = ? ORDER BY order_date DESC", [$patient_id]);
 }
 ?>
 <div class="container">
@@ -41,11 +41,11 @@ if ($patient_id) {
                                 <tr>
                                     <td class="font-weight-bold"><?= htmlspecialchars($result['test_name'] ?? '') ?></td>
                                     <td>
-                                        <span class="font-weight-bold"><?= htmlspecialchars($result['result'] ?? '') ?></span>
+                                        <span class="font-weight-bold"><?= htmlspecialchars($result['result_value'] ?? '') ?></span>
                                     </td>
-                                    <td><?= htmlspecialchars($result['unit'] ?? '') ?></td>
-                                    <td class="text-muted"><?= htmlspecialchars($result['normal_range'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($result['date_tested'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($result['result_unit'] ?? '') ?></td>
+                                    <td class="text-muted"><?= htmlspecialchars($result['reference_range'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($result['order_date'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

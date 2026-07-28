@@ -5,7 +5,7 @@
  * Validates all auth and data-entry forms before submission.
  */
 
-'use strict';
+'use strict';""
 
 // ─── Validation Rules ─────────────────────────────────────────────────────────
 const Rules = {

@@ -12,7 +12,7 @@ $patient_id = $patient['id'] ?? null;
 
 $prescriptions = [];
 if ($patient_id) {
-    $prescriptions = Database::fetchAll("SELECT * FROM prescriptions WHERE patient_id = ? ORDER BY start_date DESC", [$patient_id]);
+    $prescriptions = Database::fetchAll("SELECT p.*, pi.drug_name as medication, pi.dose as dosage, pi.frequency FROM prescriptions p LEFT JOIN prescription_items pi ON p.id = pi.prescription_id WHERE p.patient_id = ? ORDER BY p.prescribed_date DESC", [$patient_id]);
 }
 ?>
 <div class="container">
@@ -42,10 +42,10 @@ if ($patient_id) {
                                     <td class="font-weight-bold"><?= htmlspecialchars($rx['medication'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($rx['dosage'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($rx['frequency'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($rx['start_date'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($rx['prescribed_date'] ?? '') ?></td>
                                     <td>
-                                        <?php if (!empty($rx['end_date'])): ?>
-                                            <?= htmlspecialchars($rx['end_date']) ?>
+                                        <?php if (!empty($rx['valid_until'])): ?>
+                                            <?= htmlspecialchars($rx['valid_until']) ?>
                                         <?php else: ?>
                                             <span class="text-muted">Ongoing</span>
                                         <?php endif; ?>

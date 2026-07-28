@@ -10,7 +10,7 @@ if (!$user || $user['role'] !== 'admin') {
 
 // Fetch basic aggregate reports
 $usersByRole = Database::fetchAll("SELECT role, COUNT(*) as count FROM users GROUP BY role");
-$qrStatus = Database::fetchAll("SELECT status, COUNT(*) as count FROM qr_tokens GROUP BY status");
+$qrStatus = Database::fetchAll("SELECT CASE WHEN is_active = 1 THEN 'active' ELSE 'inactive' END AS status, COUNT(*) as count FROM qr_tokens GROUP BY is_active");
 
 // Helper function to extract count
 function getCount($array, $key, $valKey) {

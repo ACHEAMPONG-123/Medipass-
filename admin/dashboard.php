@@ -13,7 +13,7 @@ if (!$user || $user['role'] !== 'admin') {
 $totalUsers = Database::fetchOne("SELECT COUNT(*) as count FROM users")['count'] ?? 0;
 $totalHospitals = Database::fetchOne("SELECT COUNT(*) as count FROM facilities")['count'] ?? 0;
 $totalRecords = Database::fetchOne("SELECT COUNT(*) as count FROM medical_records")['count'] ?? 0;
-$activeTokens = Database::fetchOne("SELECT COUNT(*) as count FROM qr_tokens WHERE status = 'active' AND expires_at > NOW()")['count'] ?? 0;
+$activeTokens = Database::fetchOne("SELECT COUNT(*) as count FROM qr_tokens WHERE is_active = 1 AND expires_at > NOW()")['count'] ?? 0;
 
 ?>
 <main class="container">

@@ -10,18 +10,26 @@ if (!$user || $user['role'] !== 'patient') {
 
 $token = null;
 
+$patientRow = Database::fetchOne('SELECT id FROM patients WHERE user_id = ?', [$user['id']]);
+if (!$patientRow) {
+    echo "<main class='container'><div class='alert alert-danger'>Patient record not found.</div></main>";
+    require_once __DIR__ . '/../views/layouts/footer.php';
+    exit;
+}
+$patientId = $patientRow['id'];
+
 // Handle token generation
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate'])) {
     // Invalidate existing active tokens
-    Database::execute("UPDATE qr_tokens SET status = 'expired' WHERE patient_id = ? AND status = 'active'", [$user['id']]);
+    Database::execute("UPDATE qr_tokens SET is_active = 0 WHERE patient_id = ? AND is_active = 1", [$patientId]);
     
     // Create new token
     $token = bin2hex(random_bytes(16)); // Secure random 32-character string
     $expiresAt = date('Y-m-d H:i:s', strtotime('+1 hour')); // Valid for 1 hour
     
     Database::execute(
-        "INSERT INTO qr_tokens (patient_id, token, expires_at, status) VALUES (?, ?, ?, 'active')",
-        [$user['id'], $token, $expiresAt]
+        "INSERT INTO qr_tokens (patient_id, token, token_hash, expires_at, is_active) VALUES (?, ?, ?, ?, 1)",
+        [$patientId, $token, hash('sha256', $token), $expiresAt]
     );
     
     // Log the action
@@ -33,8 +41,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['generate'])) {
 
 // Fetch current active token if one exists
 $activeToken = Database::fetchOne(
-    "SELECT * FROM qr_tokens WHERE patient_id = ? AND status = 'active' AND expires_at > NOW() ORDER BY created_at DESC LIMIT 1",
-    [$user['id']]
+    "SELECT * FROM qr_tokens WHERE patient_id = ? AND is_active = 1 AND expires_at > NOW() ORDER BY created_at DESC LIMIT 1",
+    [$patientId]
 );
 ?>
 <main class="container text-center">

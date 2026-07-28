@@ -14,7 +14,7 @@ $recent_records = [];
 $stats = ['records' => 0, 'prescriptions' => 0, 'vaccinations' => 0];
 
 if ($patient_id) {
-    $recent_records = Database::fetchAll("SELECT * FROM medical_records WHERE patient_id = ? ORDER BY date DESC LIMIT 5", [$patient_id]);
+    $recent_records = Database::fetchAll("SELECT * FROM medical_records WHERE patient_id = ? ORDER BY visit_date DESC LIMIT 5", [$patient_id]);
     
     $records_count = Database::fetchOne("SELECT COUNT(*) as count FROM medical_records WHERE patient_id = ?", [$patient_id]);
     $stats['records'] = $records_count['count'] ?? 0;
@@ -72,9 +72,9 @@ if ($patient_id) {
                         <tbody>
                             <?php foreach ($recent_records as $record): ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($record['date'] ?? '') ?></td>
-                                    <td><span class="badge badge-primary"><?= htmlspecialchars($record['type'] ?? 'General') ?></span></td>
-                                    <td><?= htmlspecialchars($record['notes'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($record['visit_date'] ?? '') ?></td>
+                                    <td><span class="badge badge-primary"><?= htmlspecialchars($record['visit_type'] ?? 'General') ?></span></td>
+                                    <td><?= htmlspecialchars($record['chief_complaint'] ?? '') ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

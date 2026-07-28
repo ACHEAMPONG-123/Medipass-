@@ -1021,13 +1021,7 @@ CREATE TABLE `patient_consents` (
         ON UPDATE CASCADE ON DELETE SET NULL,
     CONSTRAINT `fk_pc_facility`
         FOREIGN KEY (`facility_id`) REFERENCES `facilities` (`id`)
-        ON UPDATE CASCADE ON DELETE SET NULL,
-    CONSTRAINT `chk_pc_grantor`
-        CHECK (
-            `granted_to_user_id` IS NOT NULL
-            OR `granted_to_role_id` IS NOT NULL
-            OR `facility_id` IS NOT NULL
-        )
+        ON UPDATE CASCADE ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
   COMMENT='Patient data sharing consents — governs provider access';
 

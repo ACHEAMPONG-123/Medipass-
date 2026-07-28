@@ -16,7 +16,7 @@ define('APP_VERSION',    '1.0.0');
 define('APP_TAGLINE',    'Digital Health Passport System');
 
 // Adjust BASE_URL to match your local setup (e.g. http://localhost/group-3)
-define('BASE_URL',       'http://localhost/group 3');
+define('BASE_URL',       'http://localhost/GROUP3');
 define('ROOT_PATH',      dirname(__DIR__));
 define('VIEWS_PATH',     ROOT_PATH . '/views');
 define('UPLOADS_PATH',   ROOT_PATH . '/storage/uploads');

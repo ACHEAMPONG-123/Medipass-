@@ -23,7 +23,7 @@ if ($token) {
         "SELECT t.*, u.first_name, u.last_name, u.email 
          FROM qr_tokens t 
          JOIN users u ON t.patient_id = u.id 
-         WHERE t.token = ? AND t.status = 'active' AND t.expires_at > NOW()",
+         WHERE t.token = ? AND t.is_active = 1 AND t.expires_at > NOW()",
         [$token]
     );
 
@@ -46,10 +46,7 @@ if ($token) {
         $message = "Invalid or expired token. Please ask the patient to generate a new one.";
         $messageType = "danger";
         
-        Database::execute(
-            "INSERT INTO audit_logs (user_id, action, resource, details, ip_address) VALUES (?, 'fail', 'qr_token', 'Failed access attempt with invalid token', ?)",
-            [$user['id'], $_SERVER['REMOTE_ADDR']]
-        );
+        audit_log('QR_SCAN_FAILED', $user['id'], null, 'qr_token', null);
     }
 } else {
     header("Location: /qr/scan.php");

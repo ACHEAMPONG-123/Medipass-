@@ -7,7 +7,7 @@ if (!$user) {
     exit;
 }
 
-$patient = Database::fetchOne("SELECT p.*, u.email, u.name FROM patients p JOIN users u ON p.user_id = u.id WHERE p.user_id = ?", [$user['id']]);
+$patient = Database::fetchOne("SELECT p.*, u.email, u.first_name, u.last_name, u.phone FROM patients p JOIN users u ON p.user_id = u.id WHERE p.user_id = ?", [$user['id']]);
 ?>
 <div class="container">
     <h1 class="mb-4">My Profile</h1>
@@ -17,7 +17,7 @@ $patient = Database::fetchOne("SELECT p.*, u.email, u.name FROM patients p JOIN 
                 <div class="grid grid-cols-2 gap-4">
                     <div class="mb-3">
                         <strong class="d-block text-muted">Full Name</strong>
-                        <div class="text-lg"><?= htmlspecialchars($patient['name'] ?? '') ?></div>
+                        <div class="text-lg"><?= htmlspecialchars(($patient['first_name'] ?? '') . ' ' . ($patient['last_name'] ?? '')) ?></div>
                     </div>
                     <div class="mb-3">
                         <strong class="d-block text-muted">Email Address</strong>
@@ -34,12 +34,12 @@ $patient = Database::fetchOne("SELECT p.*, u.email, u.name FROM patients p JOIN 
                     <div class="mb-3">
                         <strong class="d-block text-muted">Blood Group</strong>
                         <div class="text-lg">
-                            <span class="badge badge-info"><?= htmlspecialchars($patient['blood_group'] ?? 'Unknown') ?></span>
+                            <span class="badge badge-info"><?= htmlspecialchars($patient['blood_type'] ?? 'Unknown') ?></span>
                         </div>
                     </div>
                     <div class="mb-3">
                         <strong class="d-block text-muted">Contact Number</strong>
-                        <div class="text-lg"><?= htmlspecialchars($patient['contact_number'] ?? 'Not specified') ?></div>
+                        <div class="text-lg"><?= htmlspecialchars($patient['phone'] ?? 'Not specified') ?></div>
                     </div>
                     <div class="mb-3">
                         <strong class="d-block text-muted">Address</strong>

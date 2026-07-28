@@ -12,7 +12,7 @@ $patient_id = $patient['id'] ?? null;
 
 $vaccinations = [];
 if ($patient_id) {
-    $vaccinations = Database::fetchAll("SELECT * FROM vaccinations WHERE patient_id = ? ORDER BY date_administered DESC", [$patient_id]);
+    $vaccinations = Database::fetchAll("SELECT * FROM vaccinations WHERE patient_id = ? ORDER BY administered_date DESC", [$patient_id]);
 }
 ?>
 <div class="container">
@@ -40,7 +40,7 @@ if ($patient_id) {
                                 <tr>
                                     <td class="font-weight-bold"><?= htmlspecialchars($vax['vaccine_name'] ?? '') ?></td>
                                     <td><?= htmlspecialchars($vax['dose_number'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($vax['date_administered'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($vax['administered_date'] ?? '') ?></td>
                                     <td>
                                         <?php if (!empty($vax['next_due_date'])): ?>
                                             <?= htmlspecialchars($vax['next_due_date']) ?>

@@ -12,7 +12,7 @@ $patient_id = $patient['id'] ?? null;
 
 $records = [];
 if ($patient_id) {
-    $records = Database::fetchAll("SELECT * FROM medical_records WHERE patient_id = ? ORDER BY date DESC", [$patient_id]);
+    $records = Database::fetchAll("SELECT * FROM medical_records WHERE patient_id = ? ORDER BY visit_date DESC", [$patient_id]);
 }
 ?>
 <div class="container">
@@ -39,11 +39,11 @@ if ($patient_id) {
                         <tbody>
                             <?php foreach ($records as $record): ?>
                                 <tr>
-                                    <td><?= htmlspecialchars($record['date'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($record['hospital_id'] ?? 'Unknown') ?></td>
+                                    <td><?= htmlspecialchars($record['visit_date'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($record['facility_id'] ?? 'Unknown') ?></td>
                                     <td><?= htmlspecialchars($record['doctor_id'] ?? 'N/A') ?></td>
-                                    <td><span class="badge badge-primary"><?= htmlspecialchars($record['type'] ?? 'General') ?></span></td>
-                                    <td><?= nl2br(htmlspecialchars($record['notes'] ?? '')) ?></td>
+                                    <td><span class="badge badge-primary"><?= htmlspecialchars($record['visit_type'] ?? 'General') ?></span></td>
+                                    <td><?= nl2br(htmlspecialchars($record['chief_complaint'] ?? '')) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

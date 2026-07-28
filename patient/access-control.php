@@ -37,10 +37,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 // Fetch requests
 $requests = Database::fetchAll(
-    'SELECT a.*, u.first_name, u.last_name, h.name as hospital_name 
+    'SELECT a.*, u.first_name, u.last_name, f.name as facility_name 
      FROM access_requests a
-     JOIN users u ON a.doctor_id = u.id
-     LEFT JOIN hospitals h ON u.facility_id = h.id
+     JOIN users u ON a.requested_by = u.id
+     LEFT JOIN facilities f ON u.facility_id = f.id
      WHERE a.patient_id = ? 
      ORDER BY a.created_at DESC',
     [$patientId]
@@ -86,7 +86,7 @@ require_once __DIR__ . '/../views/layouts/header.php';
                             <td>
                                 <strong>Dr. <?= e($req['first_name'] . ' ' . $req['last_name']) ?></strong>
                             </td>
-                            <td><?= e($req['hospital_name'] ?? 'Unknown Facility') ?></td>
+                            <td><?= e($req['facility_name'] ?? 'Unknown Facility') ?></td>
                             <td><?= time_ago($req['created_at']) ?></td>
                             <td style="text-align:right;">
                                 <form action="" method="POST" style="display:inline-block;">
@@ -126,7 +126,7 @@ require_once __DIR__ . '/../views/layouts/header.php';
                         <?php foreach ($active as $req): ?>
                         <tr>
                             <td><strong>Dr. <?= e($req['first_name'] . ' ' . $req['last_name']) ?></strong></td>
-                            <td><?= e($req['hospital_name']) ?></td>
+                            <td><?= e($req['facility_name']) ?></td>
                             <td class="text-warning">
                                 <?= time_ago($req['expires_at']) ?>
                             </td>

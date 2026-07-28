@@ -12,7 +12,7 @@ $patient_id = $patient['id'] ?? null;
 
 $diagnoses = [];
 if ($patient_id) {
-    $diagnoses = Database::fetchAll("SELECT * FROM diagnoses WHERE patient_id = ? ORDER BY date_diagnosed DESC", [$patient_id]);
+    $diagnoses = Database::fetchAll("SELECT * FROM diagnoses WHERE patient_id = ? ORDER BY onset_date DESC", [$patient_id]);
 }
 ?>
 <div class="container">
@@ -38,14 +38,15 @@ if ($patient_id) {
                         <tbody>
                             <?php foreach ($diagnoses as $diagnosis): ?>
                                 <tr>
-                                    <td class="font-weight-bold"><?= htmlspecialchars($diagnosis['condition_name'] ?? '') ?></td>
-                                    <td><?= htmlspecialchars($diagnosis['date_diagnosed'] ?? '') ?></td>
+                                    <td class="font-weight-bold"><?= htmlspecialchars($diagnosis['icd10_description'] ?? '') ?></td>
+                                    <td><?= htmlspecialchars($diagnosis['onset_date'] ?? '') ?></td>
                                     <td>
                                         <?php 
-                                            $status = strtolower($diagnosis['status'] ?? 'active');
-                                            $badgeClass = $status === 'resolved' ? 'badge-success' : 'badge-warning';
+                                            $isActive = $diagnosis['is_active'] ?? 1;
+                                            $badgeClass = $isActive ? 'badge-warning' : 'badge-success';
+                                            $statusText = $isActive ? 'Active' : 'Resolved';
                                         ?>
-                                        <span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($diagnosis['status'] ?? 'Active') ?></span>
+                                        <span class="badge <?= $badgeClass ?>"><?= htmlspecialchars($statusText) ?></span>
                                     </td>
                                     <td><?= nl2br(htmlspecialchars($diagnosis['notes'] ?? '')) ?></td>
                                 </tr>

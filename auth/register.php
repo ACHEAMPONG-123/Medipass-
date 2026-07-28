@@ -139,7 +139,7 @@ $roles = ROLE_NAMES;
                             <option value="">-- Choose Facility --</option>
                             <?php
                             try {
-                                $facilities = Database::fetchAll('SELECT id, name FROM hospitals ORDER BY name ASC');
+                                $facilities = Database::fetchAll('SELECT id, name FROM facilities ORDER BY name ASC');
                                 foreach ($facilities as $f) {
                                     echo '<option value="'.e($f['id']).'">'.e($f['name']).'</option>';
                                 }
